@@ -14,6 +14,8 @@ namespace src.player.skills
         public static readonly ConcurrentDictionary<uint, int> jumpedPlayers = [];
         private static readonly List<CCSPlayerController> holderBuffer = [];
         private static readonly Dictionary<uint, int> hudShown = [];
+        private const string aura = "aura_berserker";
+        private const float auraRage = .25f;
 
         public static void LoadSkill()
         {
@@ -102,6 +104,7 @@ namespace src.player.skills
         {
             SkillUtils.ResetPrintHTML(player);
             hudShown.Remove(player.Key());
+            PlayerAura.Set(player, aura, false);
             var playerPawn = player.PlayerPawn.Value;
             if (playerPawn == null) return;
             playerPawn.VelocityModifier = 1;
@@ -123,7 +126,11 @@ namespace src.player.skills
                 if (playerPawn == null || playerPawn.VelocityModifier == 0) continue;
 
                 if (SkillUtils.IsHudFrame())
+                {
                     UpdateHud(player, CalculateNewVelocity(playerPawn, SkillsInfo.GetValue<float>(skillName, "maxDamageVelocity")));
+                    float rage = CalculateNewVelocity(playerPawn, 2f) - 1f;
+                    PlayerAura.Set(player, aura, rage >= auraRage, rage);
+                }
 
                 var buttons = player.Buttons;
                 float newSpeedVelocity = CalculateNewVelocity(playerPawn, maxSpeedVelocity);
@@ -141,7 +148,7 @@ namespace src.player.skills
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#cc2929", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float maxSpeedVelocity = 2f, float maxDamageVelocity = 2f, bool friendlyFire = true) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float maxSpeedVelocity = 2f, float maxDamageVelocity = 2f, bool friendlyFire = true) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float MaxSpeedVelocity { get; set; } = maxSpeedVelocity;
             public float MaxDamageVelocity { get; set; } = maxDamageVelocity;

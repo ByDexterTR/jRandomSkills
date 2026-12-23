@@ -29,7 +29,6 @@ public interface ISkill
     public static bool PlayerHurtPre(EventPlayerHurt _) { return false; }
     public static void PlayerDeath(EventPlayerDeath _) { }
     public static void PlayerJump(EventPlayerJump _) { }
-    public static void SwitchTeam(EventSwitchTeam _, GameEventInfo __) { }
     public static void BotTakeover(EventBotTakeover _) { }
 
     public static void WeaponFire(EventWeaponFire _) { }
@@ -47,6 +46,8 @@ public interface ISkill
 
     public static void DecoyStarted(EventDecoyStarted _) { }
     public static void DecoyDetonate(EventDecoyDetonate _) { }
+
+    public static void HegrenadeDetonate(EventHegrenadeDetonate _) { }
 
     public static void SmokegrenadeDetonate(EventSmokegrenadeDetonate _) { }
     public static void SmokegrenadeExpired(EventSmokegrenadeExpired _) { }
@@ -153,6 +154,7 @@ public enum Skills
     KillerFlash,
     Knockback,
     LastGasp,
+    LastStand,
     LifeSwap,
     LongKnife,
     LongZeus,
@@ -199,7 +201,9 @@ public enum Skills
     RobinHood,
     Rubber,
     Saper,
+    Scavenger,
     SecondLife,
+    SecondWind,
     Shade,
     ShortBomb,
     Silent,

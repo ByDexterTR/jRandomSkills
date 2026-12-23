@@ -12,6 +12,7 @@ namespace src.player.skills
     public class ExplodingBarrel : ISkill
     {
         private const Skills skillName = Skills.ExplodingBarrel;
+        private const string defaultModel = "models/props/de_train/hr_t/barrel_a/barrel_a.vmdl";
         private static readonly QAngle angle = new(7, -3, 11);
         private static readonly ConcurrentDictionary<uint, PlayerSkillInfo> SkillPlayerInfo = [];
         private static readonly ConcurrentDictionary<uint, byte> consumedBarrels = [];
@@ -133,7 +134,8 @@ namespace src.player.skills
 
             using (var keys = new CEntityKeyValues())
             {
-                keys.SetString("model", SkillsInfo.GetValue<string>(skillName, "propModel"));
+                string model = SkillsInfo.GetValue<string>(skillName, "propModel");
+                keys.SetString("model", model == defaultModel ? WorkshopEffects.ModelOr("barrel", model) : model);
                 barrel.DispatchSpawn(keys);
             }
 
@@ -243,8 +245,9 @@ namespace src.player.skills
                 damageInfo.Damage *= SkillUtils.GetTeamDamageMultiplier(skillName);
             }
 
+            if (owner != null) SkillDamage.Credited(victim.Key(), owner.Key(), skillName);
             if (owner != null && SkillUtils.IsPredictedLethal(damageInfo, victimPawn))
-                SkillUtils.RegisterKillCredit(victim.Key(), owner.Key(), KillfeedIcons.Explosion);
+                SkillUtils.RegisterKillCredit(victim.Key(), owner.Key(), KillfeedIcons.Explosion, skill: skillName);
         }
 
         private static bool NearlyEquals(float a, float b, float epsilon = 0.001f) => Math.Abs(a - b) < epsilon;
@@ -256,7 +259,7 @@ namespace src.player.skills
             public DateTime Cooldown { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#c0392b", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 2, Rarity rarity = Rarity.Common, float cooldown = 20f, float explosionRadius = 600f, int explosionDamage = 50, string propModel = "models/props/de_train/hr_t/barrel_a/barrel_a.vmdl", float dmgReductionForTeamates = 0.5f, bool friendlyFire = true) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 2, Rarity rarity = Rarity.Common, float cooldown = 20f, float explosionRadius = 600f, int explosionDamage = 50, string propModel = defaultModel, float dmgReductionForTeamates = 0.3f, bool friendlyFire = true) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Cooldown { get; set; } = cooldown;
             public float ExplosionRadius { get; set; } = explosionRadius;

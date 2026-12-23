@@ -394,14 +394,6 @@ namespace src.utils
             return PlayersSnapshot();
         }
 
-        public static int GetPlayerCountBySkill(Skills skills)
-        {
-            int count = 0;
-            foreach (var p in PlayersSnapshot())
-                if (p.Skill == skills) count++;
-            return count;
-        }
-
         public static void Clear()
         {
             playersByKey.Clear();

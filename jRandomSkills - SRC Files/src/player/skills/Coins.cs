@@ -173,7 +173,7 @@ namespace src.player.skills
             collector.PrintToCenter($"+${value}");
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#f2c94c", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float multiplier = 1f, int coinValue = 100, int maxCoins = 10, float launchSpeed = 220f, float pickupRadius = 56f, float lifetime = 30f, float soundVolume = .7f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float multiplier = 1f, int coinValue = 100, int maxCoins = 10, float launchSpeed = 220f, float pickupRadius = 56f, float lifetime = 30f, float soundVolume = .7f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Multiplier { get; set; } = multiplier;
             public int CoinValue { get; set; } = coinValue;

@@ -27,7 +27,7 @@ namespace src.player.skills
             isActive = false;
             lock (offsetLock)
             {
-                offset = jRandomSkills.Instance?.Random?.Next(1, 26) ?? new Random().Next(1, 26);
+                offset = Random.Shared.Next(1, 26);
                 if (offset == 13) offset = 14;
             }
         }
@@ -121,20 +121,13 @@ namespace src.player.skills
         {
             lock (offsetLock)
             {
-                try
-                {
-                    offset = jRandomSkills.Instance?.Random?.Next(1, 26) ?? new Random().Next(1, 26);
-                }
-                catch
-                {
-                    offset = new Random().Next(1, 26);
-                }
+                offset = Random.Shared.Next(1, 26);
 
                 if (offset == 13) offset = 14;
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#1466F5", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Common) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Common) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
         }
     }

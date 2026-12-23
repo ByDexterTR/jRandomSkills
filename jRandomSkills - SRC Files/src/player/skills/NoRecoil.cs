@@ -75,7 +75,10 @@ namespace src.player.skills
             {
                 player.ReplicateConVar(NoSpreadConVar, "1");
             }
-            catch { }
+            catch (Exception ex)
+            {
+                src.player.Debug.WriteToDebug($"NoRecoil: ReplicateConVar(1) failed for {player.PlayerName}: {ex.Message}", DebugCategory.Skill);
+            }
 
             ResetWeaponState(player);
             ResetViewPunch(player);
@@ -101,7 +104,10 @@ namespace src.player.skills
                 player.ReplicateConVar(NoSpreadConVar, value);
                 originalNoSpreadValues.TryRemove(player.Key(), out _);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                src.player.Debug.WriteToDebug($"NoRecoil: restoring sv_no_spread failed for {player.PlayerName}: {ex.Message}", DebugCategory.Skill);
+            }
         }
 
         public static void OnTick()
@@ -329,7 +335,7 @@ namespace src.player.skills
             angle.Z = 0f;
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#8a42f5", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Epic) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
         }
     }

@@ -110,6 +110,7 @@ namespace src.player.skills
         private static readonly Dictionary<uint, (uint ThrowerRaw, byte Team, int Expiry)> nades = [];
         private static readonly Dictionary<uint, int> infernos = [];
         private static readonly List<uint> pruneBuffer = [];
+        private static uint lastZone;
 
         public static void LoadSkill()
         {
@@ -380,7 +381,8 @@ namespace src.player.skills
             aim.TargetY = trace.EndPos.Y;
             aim.TargetZ = trace.EndPos.Z;
 
-            if (tick < aim.NextMarkerTick) return;
+            Vector marker = new(aim.TargetX, aim.TargetY, aim.TargetZ);
+            if (tick < aim.NextMarkerTick || (aim.MarkerShown && DecoyRing.Move(skillName, aim.Key, marker))) return;
 
             if (aim.MarkerShown)
             {
@@ -389,13 +391,15 @@ namespace src.player.skills
                 DecoyRing.Hide(skillName, aim.Key);
             }
 
-            DecoyRing.Show(skillName, aim.Key, new Vector(aim.TargetX, aim.TargetY, aim.TargetZ), SkillsInfo.GetValue<float>(skillName, "missileSpread") + SkillsInfo.GetValue<float>(skillName, "explosionRadius"));
+            DecoyRing.Show(skillName, aim.Key, marker, MarkerRadius());
             aim.MarkerShown = true;
             aim.MarkerX = aim.TargetX;
             aim.MarkerY = aim.TargetY;
             aim.MarkerZ = aim.TargetZ;
             aim.NextMarkerTick = tick + markerRefreshTicks;
         }
+
+        private static float MarkerRadius() => SkillsInfo.GetValue<float>(skillName, "missileSpread") + SkillsInfo.GetValue<float>(skillName, "explosionRadius");
 
         private static void FreezePawn(CCSPlayerPawn pawn)
         {
@@ -490,6 +494,11 @@ namespace src.player.skills
         private static void LaunchStrike(uint key, byte team, CCSPlayerPawn ownerPawn, Vector target)
         {
             Vector sky = FindSkyPoint(ownerPawn, target);
+            int count = Math.Max(1, SkillsInfo.GetValue<int>(skillName, "missileCount"));
+            float speed = Math.Max(100f, SkillsInfo.GetValue<float>(skillName, "missileSpeed"));
+
+            if (WorkshopEffects.Ready)
+                ShowStrikeZone(target, ((count - 1) * missileIntervalTicks + 1) * tickDt + (sky - target).Length() / speed);
 
             strikes.Add(new Strike
             {
@@ -501,12 +510,19 @@ namespace src.player.skills
                 TargetX = target.X,
                 TargetY = target.Y,
                 TargetZ = target.Z,
-                Remaining = Math.Max(1, SkillsInfo.GetValue<int>(skillName, "missileCount")),
+                Remaining = count,
                 NextTick = SkillUtils.Tick + 1,
                 Spread = SkillsInfo.GetValue<float>(skillName, "missileSpread"),
-                Speed = Math.Max(100f, SkillsInfo.GetValue<float>(skillName, "missileSpeed")),
+                Speed = speed,
                 Scale = SkillsInfo.GetValue<float>(skillName, "modelScale"),
             });
+        }
+
+        private static void ShowStrikeZone(Vector target, float seconds)
+        {
+            uint id = ++lastZone;
+            DecoyRing.Show(skillName, id, target, MarkerRadius(), "airstrike", seconds);
+            SafeTimer.Add(seconds, () => DecoyRing.Hide(skillName, id), CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
         }
 
         private static Vector FindSkyPoint(CCSPlayerPawn ownerPawn, Vector target)
@@ -885,7 +901,7 @@ namespace src.player.skills
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#ff7043", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Epic, float aimSeconds = 5f, float cooldown = 30f, int missileCount = 4, float missileSpread = 150f, float explosionDamage = 80f, float explosionRadius = 200f, float missileSpeed = 700f, float modelScale = 1f, float cameraHeight = 1000f, float cameraSpeed = 700f, bool friendlyFire = false) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float aimSeconds = 5f, float cooldown = 30f, int missileCount = 4, float missileSpread = 150f, float explosionDamage = 80f, float explosionRadius = 200f, float missileSpeed = 700f, float modelScale = 1f, float cameraHeight = 1000f, float cameraSpeed = 700f, bool friendlyFire = false) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float AimSeconds { get; set; } = aimSeconds;
             public float Cooldown { get; set; } = cooldown;

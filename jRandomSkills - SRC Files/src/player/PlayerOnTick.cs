@@ -30,6 +30,7 @@ namespace src.player
             PanoramaHud.OnTick();
             PerfLog.Sample("OnTick(panorama)", panoramaStart);
             if (!SkillUtils.IsHudFrame()) return;
+            PlayerAura.OnTick();
 
             if (PerfLog.Enabled && SkillUtils.Tick % 1920 == 0 && !PlayerManager.IsServerIdle())
             {

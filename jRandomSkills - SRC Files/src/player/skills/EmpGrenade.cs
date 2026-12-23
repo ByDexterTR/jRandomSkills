@@ -46,6 +46,14 @@ namespace src.player.skills
                 SetHud(victim.Key(), false);
         }
 
+        public static void HegrenadeDetonate(EventHegrenadeDetonate @event)
+        {
+            var thrower = PlayerManager.GetPlayerEvent(@event.Userid);
+            if (thrower == null || !thrower.IsValid || PlayerManager.GetPlayer(thrower)?.Skill != skillName) return;
+
+            WorkshopEffects.Burst("emp", new Vector(@event.X, @event.Y, @event.Z));
+        }
+
         public static void PlayerHurt(EventPlayerHurt @event)
         {
             if (@event.Weapon != "hegrenade") return;
@@ -151,7 +159,7 @@ namespace src.player.skills
             SkillUtils.UpdateGrenadeCount(player, CsItem.HEGrenade, 1);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#3ad6e8", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float jamSeconds = 3f, int grenadeLimit = 2) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float jamSeconds = 3f, int grenadeLimit = 2) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float JamSeconds { get; set; } = jamSeconds;
             public int GrenadeLimit { get; set; } = grenadeLimit;

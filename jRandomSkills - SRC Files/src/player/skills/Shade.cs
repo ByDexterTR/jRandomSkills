@@ -134,6 +134,7 @@ namespace src.player.skills
 
                 if (CheckTeleport(attacker, victim, traceStart, targetPos, targetAngle))
                 {
+                    WorkshopEffects.Blink(attackerPawn.AbsOrigin, targetPos);
                     attackerPawn.Teleport(targetPos, targetAngle, Vector.Zero);
                     teleported = true;
                     break;
@@ -144,7 +145,7 @@ namespace src.player.skills
                 noSpace.AddOrUpdate(attacker.Key(), SkillUtils.Tick + (64 * 2), (_, _) => SkillUtils.Tick + (64 * 2));
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#4d4d4d", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float teleportDistance = 100f, float chanceFrom = .3f, float chanceTo = .45f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float teleportDistance = 100f, float chanceFrom = 0.25f, float chanceTo = 0.35f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float TeleportDistance { get; set; } = teleportDistance;
             public float ChanceFrom { get; set; } = chanceFrom;

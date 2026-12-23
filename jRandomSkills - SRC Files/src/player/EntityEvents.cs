@@ -67,6 +67,15 @@ namespace src.player
             }
         }
 
+        private static HookResult HegrenadeDetonate(EventHegrenadeDetonate @event, GameEventInfo info)
+        {
+            lock (setLock)
+            {
+                DispatchToActiveSkills("HegrenadeDetonate", @event);
+                return HookResult.Continue;
+            }
+        }
+
         private static HookResult SmokegrenadeDetonate(EventSmokegrenadeDetonate @event, GameEventInfo info)
         {
             lock (setLock)
@@ -91,12 +100,12 @@ namespace src.player
             {
                 CountDamageResolution(info);
                 SkillUtils.TrackHealthBeforeHit(entity, info);
+                SkillDamage.BeforeHit(entity);
 
                 object[] args = [entity, info];
                 DispatchOnTakeDamage(entity, info, args);
 
-                if (Fortnite.skillInThisRound == true &&
-                    !Instance.SkillPlayer.Any(p => !p.IsDrawing && p.Skill == Skills.Fortnite))
+                if (Fortnite.skillInThisRound == true && !AnyPlayerHasSkill(Skills.Fortnite))
                     Instance.SkillAction("Fortnite", "OnTakeDamage", args);
 
                 SkillUtils.ApplyNativeKill(entity, info);
@@ -221,15 +230,18 @@ namespace src.player
                 CCSWeaponBaseVData vdata = VirtualFunctions.GetCSWeaponDataFromKeyFunc.Invoke(-1, econItem.ItemDefinitionIndex.ToString());
                 if (vdata == null || vdata.Handle == IntPtr.Zero) return HookResult.Continue;
 
-                var activeSkills = Instance.SkillPlayer
-                    .Where(p => !p.IsDrawing && acquireSkills.Contains(p.Skill))
-                    .Select(p => p.Skill.ToString())
-                    .Distinct();
-
                 bool block = false;
-                foreach (string skillName in activeSkills)
+                Span<bool> seen = stackalloc bool[SkillSlots];
+                object[]? args = null;
+                foreach (var p in Instance.SkillPlayer)
                 {
-                    bool? result = (bool?)Instance.SkillAction(skillName, "OnWeaponCanAcquire", [hook, player, econItem, vdata]);
+                    if (p.IsDrawing || !acquireSkills.Contains(p.Skill)) continue;
+                    int slot = (int)p.Skill;
+                    if (seen[slot]) continue;
+                    seen[slot] = true;
+
+                    args ??= [hook, player, econItem, vdata];
+                    bool? result = (bool?)Instance.SkillAction(SkillNames.Get(p.Skill), "OnWeaponCanAcquire", args);
                     if (result == true)
                     {
                         block = true;
@@ -267,7 +279,7 @@ namespace src.player
             {
                 var dying = EntityManager.GetRecentlyDestroyedSnapshot();
                 bool skillsNeedIt = HasActiveSkillWith(SkillsWithMethod("CheckTransmit"), true);
-                if (dying.Count == 0 && !skillsNeedIt)
+                if (dying.Count == 0 && !skillsNeedIt && !PlayerAura.Any)
                 {
                     PerfLog.Sample("CheckTransmit", perfStart);
                     return;
@@ -294,6 +306,9 @@ namespace src.player
 
                 if (skillsNeedIt)
                     DispatchCheckTransmit(transmitArgs);
+
+                if (PlayerAura.Any)
+                    PlayerAura.CheckTransmit(transmitList);
             }
             PerfLog.Sample("CheckTransmit", perfStart);
         }
